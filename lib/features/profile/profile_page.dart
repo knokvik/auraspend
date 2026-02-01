@@ -89,7 +89,7 @@ class ProfilePage extends StatelessWidget {
                     Text(
                       'Financial Health Score',
                       style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w700 , color: Color.fromARGB(255, 249, 249, 249)),
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.w700 , color: Color.fromARGB(255, 214, 213, 213)),
                     ),
                     Text(
                       '850',

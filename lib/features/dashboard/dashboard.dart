@@ -395,24 +395,27 @@ class _NavItem extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         GestureDetector(
-          onTap: () => {
-            Navigator.pushNamedAndRemoveUntil(
-              context,
-              '/insights',
-              (_) => false,
-            )
+          onTap: () {
+            if (label == 'Stats') {
+              Navigator.pushNamed(context, '/insights');
+            }
+            if (label == 'Alerts') {
+              Navigator.pushNamed(context, '/alerts');
+            }
+            if (label == 'Settings') {
+              Navigator.pushNamed(context, '/profile');
+            }
           },
           child: Icon(
             icon,
-            color: Colors.white38,
+            color: active ? DashboardPage._primary : Colors.white38,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           label,
           style: TextStyle(
-            color: Colors.white,
-            // color: active ? _primary : Colors.white38,
+            color: active ? DashboardPage._primary : Colors.white38,
             fontSize: 10,
             fontWeight: FontWeight.bold,
           ),

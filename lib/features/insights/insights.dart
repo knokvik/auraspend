@@ -18,6 +18,10 @@ class InsightsPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: _bg,
         elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () => Navigator.pop(context),
+        ),
         titleSpacing: 16,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

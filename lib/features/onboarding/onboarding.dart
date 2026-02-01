@@ -1,61 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class PermissionsPage extends StatelessWidget {
+class PermissionsPage extends StatefulWidget {
   const PermissionsPage({super.key});
 
+  @override
+  State<PermissionsPage> createState() => _PermissionsPageState();
+}
+
+class _PermissionsPageState extends State<PermissionsPage> {
+  // 🎨 Colors
   static const _bgDark = Color(0xFF102219);
+  static const _card = Color(0xFF182B22);
   static const _primary = Color(0xFF13EC80);
+  static const _muted = Color(0xFF8FAFA1);
+
+  // 🔁 Toggle states
+  bool _notificationEnabled = false;
+  bool _smsEnabled = false;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _bgDark,
+
+      // ================= APP BAR =================
+      appBar: AppBar(
+        backgroundColor: _bgDark,
+        elevation: 0,
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'Onboarding',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+
+      // ================= BODY =================
       body: SafeArea(
         child: Column(
           children: [
-            // Top App Bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back_ios,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                  ),
-                  const Spacer(),
-                  const Text(
-                    'Onboarding',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Spacer(),
-                ],
-              ),
-            ),
+            const SizedBox(height: 8),
 
             // Page Indicators
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _dot(active: false),
-                _dot(active: false),
-                _dot(active: true, wide: true),
+              children: const [
+                _Dot(),
+                _Dot(),
+                _Dot(active: true, wide: true),
               ],
             ),
 
             const SizedBox(height: 24),
 
-            // Content
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -73,13 +78,15 @@ class PermissionsPage extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
+
                     const SizedBox(height: 12),
+
                     const Text(
-                      'To log expenses automatically, AutoVibe needs access to your alerts. '
+                      'To log expenses automatically, AutoVibe needs access to your alerts.\n'
                       'Your data is encrypted and never shared.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Colors.white70,
+                        color: _muted,
                         fontSize: 16,
                         height: 1.4,
                       ),
@@ -87,21 +94,28 @@ class PermissionsPage extends StatelessWidget {
 
                     const SizedBox(height: 32),
 
-                    // Permission cards
                     _permissionCard(
                       icon: Icons.notifications_active,
                       title: 'Notification Access',
                       description:
                           'Detect transaction alerts from your banking apps instantly.',
-                      enabled: true,
+                      value: _notificationEnabled,
+                      onChanged: (v) {
+                        setState(() => _notificationEnabled = v);
+                      },
                     ),
+
                     const SizedBox(height: 16),
+
                     _permissionCard(
                       icon: Icons.sms,
                       title: 'SMS Access',
                       description:
                           'Read bank transaction SMS for offline expense logging.',
-                      enabled: false,
+                      value: _smsEnabled,
+                      onChanged: (v) {
+                        setState(() => _smsEnabled = v);
+                      },
                     ),
 
                     const Spacer(),
@@ -109,11 +123,7 @@ class PermissionsPage extends StatelessWidget {
                     // Privacy hint
                     Column(
                       children: const [
-                        Icon(
-                          Icons.lock,
-                          size: 40,
-                          color: Colors.white38,
-                        ),
+                        Icon(Icons.lock, size: 40, color: Colors.white38),
                         SizedBox(height: 8),
                         Text(
                           'END-TO-END ENCRYPTED',
@@ -133,7 +143,7 @@ class PermissionsPage extends StatelessWidget {
               ),
             ),
 
-            // Bottom CTA
+            // ================= CTA =================
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
               child: Column(
@@ -141,17 +151,18 @@ class PermissionsPage extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     height: 56,
-                    child: ElevatedButton.icon(
+                    child: ElevatedButton(
                       onPressed: () async {
-                        final prefs = await SharedPreferences.getInstance();
+                        final prefs =
+                            await SharedPreferences.getInstance();
                         await prefs.setBool('onboardingSeen', true);
-                        if (!context.mounted) {
-                          return;
-                        }
+
+                        if (!context.mounted) return;
+
                         Navigator.pushNamedAndRemoveUntil(
                           context,
                           '/dashboard',
-                          (route) => false,
+                          (_) => false,
                         );
                       },
                       style: ElevatedButton.styleFrom(
@@ -161,8 +172,7 @@ class PermissionsPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      icon: const Icon(Icons.arrow_forward),
-                      label: const Text(
+                      child: const Text(
                         'Enable & Continue',
                         style: TextStyle(
                           fontSize: 16,
@@ -171,18 +181,21 @@ class PermissionsPage extends StatelessWidget {
                       ),
                     ),
                   ),
+
                   const SizedBox(height: 12),
+
                   TextButton(
                     onPressed: () async {
-                      final prefs = await SharedPreferences.getInstance();
+                      final prefs =
+                          await SharedPreferences.getInstance();
                       await prefs.setBool('onboardingSeen', true);
-                      if (!context.mounted) {
-                        return;
-                      }
+
+                      if (!context.mounted) return;
+
                       Navigator.pushNamedAndRemoveUntil(
                         context,
                         '/dashboard',
-                        (route) => false,
+                        (_) => false,
                       );
                     },
                     child: const Text(
@@ -202,16 +215,18 @@ class PermissionsPage extends StatelessWidget {
     );
   }
 
-  static Widget _permissionCard({
+  // ================= PERMISSION CARD =================
+  Widget _permissionCard({
     required IconData icon,
     required String title,
     required String description,
-    required bool enabled,
+    required bool value,
+    required ValueChanged<bool> onChanged,
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.06),
+        color: _card,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _primary.withOpacity(0.15)),
       ),
@@ -242,7 +257,7 @@ class PermissionsPage extends StatelessWidget {
                 Text(
                   description,
                   style: const TextStyle(
-                    color: Colors.white60,
+                    color: _muted,
                     fontSize: 14,
                   ),
                 ),
@@ -250,24 +265,31 @@ class PermissionsPage extends StatelessWidget {
             ),
           ),
           Switch(
-            value: enabled,
+            value: value,
             activeColor: _primary,
-            onChanged: (_) {
-              // UI only for now
-            },
+            onChanged: onChanged,
           ),
         ],
       ),
     );
   }
+}
 
-  static Widget _dot({bool active = false, bool wide = false}) {
+// ================= DOT =================
+class _Dot extends StatelessWidget {
+  final bool active;
+  final bool wide;
+
+  const _Dot({this.active = false, this.wide = false});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 4),
       height: 6,
       width: wide ? 32 : 6,
       decoration: BoxDecoration(
-        color: active ? _primary : Colors.white24,
+        color: Colors.white24,
         borderRadius: BorderRadius.circular(12),
       ),
     );

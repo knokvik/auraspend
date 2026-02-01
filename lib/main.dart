@@ -1,7 +1,9 @@
+import 'package:auraspend/features/alerts/alerts_page.dart';
 import 'package:auraspend/features/dashboard/dashboard.dart';
 import 'package:auraspend/features/how_it_works/how_it_works_page.dart';
 import 'package:auraspend/features/insights/insights.dart';
 import 'package:auraspend/features/onboarding/onboarding.dart';
+import 'package:auraspend/features/settings/settings_page.dart';
 import 'package:auraspend/features/welcome/welcome.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,6 +29,8 @@ class MyApp extends StatelessWidget {
         '/permissions': (context) => const PermissionsPage(),
         '/dashboard': (context) => const DashboardPage(),
         '/insights': (context) => const InsightsPage(),
+        '/alerts': (context) => const AlertsPage(),
+        '/profile': (context) => const SettingsPage(),
       },
       debugShowCheckedModeBanner: false,
     );
@@ -58,7 +62,7 @@ class _StartGate extends StatelessWidget {
         }
 
         final showOnboarding = snapshot.data ?? false;
-        return showOnboarding ? const WelcomePage() : const DashboardPage();
+        return showOnboarding ? const WelcomePage() : const WelcomePage();
       },
     );
   }
